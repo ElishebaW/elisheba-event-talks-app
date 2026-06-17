@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BigQuery Release Notes Feed Client</title>
+  <meta name="description" content="Browse, search, and share the latest Google Cloud BigQuery updates and announcements.">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <!-- Favicon placeholder or direct representation -->
+  <link rel="icon" type="image/png" href="https://www.gstatic.com/images/branding/product/2x/bigquery_64dp.png">
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header>
+      <div class="header-top">
+        <div class="brand-section">
+          <div class="brand-logo">BQ</div>
+          <div>
+            <h1>BigQuery Release Notes</h1>
+            <p style="color: var(--text-secondary); font-size: 0.85rem; margin-top: 2px;">
+              An elegant dashboard for tracking BigQuery updates
+            </p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button id="refreshBtn" class="btn btn-primary" aria-label="Refresh updates">
+            <span class="spinner" aria-hidden="true"></span>
+            <svg class="icon btn-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/>
+            </svg>
+            <span class="btn-text">Sync Feed</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Controls Panel -->
+      <div class="controls-panel">
+        <!-- Search bar -->
+        <div class="search-wrapper">
+          <svg class="icon search-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+          </svg>
+          <input type="text" id="searchInput" class="search-input" placeholder="Search updates by type, content, or date..." aria-label="Search updates">
+        </div>
+
+        <!-- Filter chips -->
+        <div class="filters-list" role="tablist" aria-label="Filter updates by type">
+          <button class="filter-chip active" data-type="all" role="tab" aria-selected="true">All Updates</button>
+          <button class="filter-chip" data-type="feature" role="tab" aria-selected="false">Features</button>
+          <button class="filter-chip" data-type="announcement" role="tab" aria-selected="false">Announcements</button>
+          <button class="filter-chip" data-type="issue" role="tab" aria-selected="false">Issues & Bug Fixes</button>
+          <button class="filter-chip" data-type="deprecation" role="tab" aria-selected="false">Deprecations</button>
+          <button class="filter-chip" data-type="general" role="tab" aria-selected="false">Others</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Status Metadata Bar -->
+    <div id="statusIndicator" class="status-bar" aria-live="polite">
+      <div class="status-indicator">
+        <span class="status-dot"></span>
+        <span id="statusTime">Connecting to release notes feed...</span>
+      </div>
+      <div>Source: GCP RSS Feed</div>
+    </div>
+
+    <!-- Main Updates List -->
+    <main id="feedList" class="feed-list" aria-label="Release note updates list">
+      <!-- Cards rendered by JavaScript -->
+    </main>
+  </div>
+
+  <!-- Sleek Compose Tweet Dialog -->
+  <!-- We use closedby="any" for native light-dismiss on modern engines -->
+  <dialog id="tweetDialog" closedby="any" aria-labelledby="dialogTitle">
+    <div class="dialog-header">
+      <h2 id="dialogTitle" class="dialog-title">
+        <svg class="icon" viewBox="0 0 24 24" style="color: #1d9bf0;">
+          <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+        </svg>
+        Compose X / Tweet
+      </h2>
+      <button id="closeDialogBtn" class="btn-close" aria-label="Close dialog">&times;</button>
+    </div>
+    
+    <div class="dialog-body">
+      <div id="tweetSourcePreview" class="tweet-preview-container">
+        <!-- Rendered by JavaScript -->
+      </div>
+      
+      <div class="tweet-textarea-wrapper">
+        <textarea id="tweetTextarea" class="tweet-textarea" aria-label="Tweet message body" placeholder="Customize your tweet..."></textarea>
+        <span id="charCounter" class="tweet-counter">0 / 280</span>
+      </div>
+    </div>
+
+    <div class="dialog-actions">
+      <button id="copyTextBtn" class="btn">
+        <svg class="icon" viewBox="0 0 24 24" style="margin-right: 4px;">
+          <path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/>
+        </svg>
+        Copy Text
+      </button>
+      <button id="postTweetBtn" class="btn btn-primary" style="background-color: #1d9bf0; border-color: #1d9bf0; color: white;">
+        <svg class="icon" viewBox="0 0 24 24" style="margin-right: 4px;">
+          <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+        </svg>
+        Post to X
+      </button>
+    </div>
+  </dialog>
+
+  <!-- Main JavaScript -->
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
